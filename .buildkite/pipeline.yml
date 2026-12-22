@@ -29,3 +29,15 @@ steps:
       paths:
         - "frontend/.npmcache"
       key: "npm-{{ checksum 'frontend/package-lock.json' }}"
+
+  # Rank 7: build the backend container image from backend/Dockerfile
+  # (Python 3.9-slim, pinned by the Dockerfile) to verify the image builds and
+  # that requirements.txt installs. Image is built, not pushed, and not run
+  # (running needs a GEMINI_API_KEY that is not available here). Relies on
+  # Docker's layer cache for the pip install layer.
+  - label: ":docker: Backend image build"
+    command:
+      - docker build -t ai-math-chatbot-backend:ci ./backend
+    timeout_in_minutes: 20
+    agents:
+      queue: linux-small
