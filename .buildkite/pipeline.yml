@@ -1,0 +1,31 @@
+agents:
+  queue: linux-small
+
+# This project has no tests (backend and frontend READMEs both state tests
+# will be implemented "in a later stage"), so no test step is included.
+#
+# Frontend "lint" (next lint) and "type check" (tsc --noEmit) are intentionally
+# NOT run here: both fail on the project's own unchanged code and the project
+# deliberately disables them in next.config.mjs (eslint.ignoreDuringBuilds and
+# typescript.ignoreBuildErrors). See the build annotation for the exact failing
+# log lines. Fixing them would require adding tooling the project does not ship
+# (eslint-config-next, @types/react-speech-recognition) or editing project code.
+#
+# Node 22 LTS is used (the project pins no Node version; README says "18+").
+
+steps:
+  - label: ":nextjs: Frontend build"
+    command:
+      - cd frontend
+      - npm ci --prefer-offline --no-audit --cache .npmcache
+      - npm run build
+    plugins:
+      - docker#v5.11.0:
+          image: "node:22"
+    timeout_in_minutes: 25
+    agents:
+      queue: linux-medium
+    cache:
+      paths:
+        - "frontend/.npmcache"
+      key: "npm-{{ checksum 'frontend/package-lock.json' }}"
