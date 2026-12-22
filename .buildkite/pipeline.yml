@@ -1,0 +1,51 @@
+agents:
+  queue: linux-small
+
+steps:
+  - label: ":eslint: Frontend lint"
+    command:
+      - cd frontend
+      - npm ci --prefer-offline --no-audit --cache .npmcache
+      - npm run lint
+    plugins:
+      - docker#v5.11.0:
+          image: "node:22"
+    timeout_in_minutes: 20
+    agents:
+      queue: linux-small
+    cache:
+      paths:
+        - "frontend/.npmcache"
+      key: "npm-{{ checksum 'frontend/package-lock.json' }}"
+
+  - label: ":typescript: Frontend type check"
+    command:
+      - cd frontend
+      - npm ci --prefer-offline --no-audit --cache .npmcache
+      - npx tsc --noEmit
+    plugins:
+      - docker#v5.11.0:
+          image: "node:22"
+    timeout_in_minutes: 20
+    agents:
+      queue: linux-small
+    cache:
+      paths:
+        - "frontend/.npmcache"
+      key: "npm-{{ checksum 'frontend/package-lock.json' }}"
+
+  - label: ":nextjs: Frontend build"
+    command:
+      - cd frontend
+      - npm ci --prefer-offline --no-audit --cache .npmcache
+      - npm run build
+    plugins:
+      - docker#v5.11.0:
+          image: "node:22"
+    timeout_in_minutes: 25
+    agents:
+      queue: linux-medium
+    cache:
+      paths:
+        - "frontend/.npmcache"
+      key: "npm-{{ checksum 'frontend/package-lock.json' }}"
